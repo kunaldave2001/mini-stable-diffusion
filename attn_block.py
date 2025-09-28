@@ -42,13 +42,13 @@ class SelfAttention(nn.Module):
         mask = torch.ones_like(score, dtype=torch.bool).triu(1) 
             # Fill the upper triangle with -inf
         score.masked_fill_(mask, -torch.inf) 
-        weight /= math.sqrt(self.d_head) 
+        score /= math.sqrt(self.d_head) 
 
         # (Batch_Size, H, Seq_Len, Seq_Len) -> (Batch_Size, H, Seq_Len, Seq_Len)
-        weight = F.softmax(weight, dim=-1) 
+        score = F.softmax(score, dim=-1) 
 
         # (Batch_Size, H, Seq_Len, Seq_Len) @ (Batch_Size, H, Seq_Len, Dim / H) -> (Batch_Size, H, Seq_Len, Dim / H)
-        output = weight @ v
+        output= score @ v
 
         # (Batch_Size, H, Seq_Len, Dim / H) -> (Batch_Size, Seq_Len, H, Dim / H)
         output = output.transpose(1, 2) 
